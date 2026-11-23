@@ -57,6 +57,9 @@ def load_graphs_pickle(input_path):
 
 
 def compute_reference_metrics(datamodule, sampling_metrics, cache_name=None):
+    if os.environ.get("SKIP_REF") == "1":
+        print("SKIP_REF=1 -> skipping reference metrics (ratio keys disabled).")
+        return {"val": None, "test": None}
     dataset_name = cache_name or getattr(datamodule.config.data, "data", "dataset")
     dataset_name = str(dataset_name).replace("\\", "_").replace("/", "_")
     metrics_dir = os.path.join(datamodule.config.data.dir, "ref_metrics")
