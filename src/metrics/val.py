@@ -1998,7 +1998,8 @@ class CographDenseSamplingMetrics(SpectreSamplingMetrics):
         super().__init__(
             datamodule=datamodule,
             compute_emd=False,
-            metrics_list=["degree", "clustering", "orbit", "spectre", "wavelet", "cograph_join"],
+            # dense: only validity + dejoin (parts) MMDs; global MMDs are dominated by join edges
+            metrics_list=["cograph_join"],
         )
         # de-joined references = sparse (union) graphs from the same (A, B) pairs
         with open(datamodule.data_path.replace("_dense.pkl", "_sparse.pkl"), "rb") as f:
