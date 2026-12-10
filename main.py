@@ -148,6 +148,16 @@ def load_checkpoint_state_dict(path, *, use_ema=True):
             return model_state
     return state
 
+# Disjoint COLLAB node-count bins: name -> (max_node_num, batch_size)
+COLLAB_BIN_SPECS = {
+    "collab_n32_38_pure": (38, 32),
+    "collab_n39_46_pure": (46, 32),
+    "collab_n47_57_pure": (57, 16),
+    "collab_n58_82_pure": (82, 16),
+    "collab_n83_197_pure": (197, 4),
+}
+
+
 # Core components and utilities loader
 def load_model_components(model_name):
     if model_name == "pa":
@@ -240,6 +250,19 @@ def load_model_components(model_name):
         from src.metrics.val import CollabSamplingMetrics as MetricsClass
         from src.dataset.spectre import SpectreDatasetModule as DatasetClass
         wandb_name = "proteins-pure"
+    elif model_name in COLLAB_BIN_SPECS:
+        from configs.config_collab_pure import MainConfig as BaseMainConfig
+        from src.metrics.val import CollabSamplingMetrics as MetricsClass
+        from src.dataset.spectre import SpectreDatasetModule as DatasetClass
+        max_n, bs = COLLAB_BIN_SPECS[model_name]
+        def MainConfig(_name=model_name, _max_n=max_n, _bs=bs):
+            cfg = BaseMainConfig()
+            cfg.data.data = _name
+            cfg.data.max_node_num = _max_n
+            cfg.data.batch_size = _bs
+            cfg.sampler.num_nodes = _max_n
+            return cfg
+        wandb_name = model_name.replace("_", "-")
     else:
         raise ValueError(f"Unknown model name: {model_name}")
     return MainConfig, MetricsClass, DatasetClass, wandb_name
@@ -1184,7 +1207,8 @@ def main():
             "cograph_zinc_dense", "cograph_zinc_sparse",
             "cograph_proteins_dense", "cograph_proteins_sparse",
             "cograph_collab_dense", "cograph_collab_sparse",
-            "collab_pure",
+            "collab_pure", "qm9_pure", "zinc_pure", "proteins_pure",
+            *COLLAB_BIN_SPECS.keys(),
         ],
         help="Specific diffusion model/config type to use."
     )
