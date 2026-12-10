@@ -225,6 +225,21 @@ def load_model_components(model_name):
         from src.metrics.val import CollabSamplingMetrics as MetricsClass
         from src.dataset.spectre import SpectreDatasetModule as DatasetClass
         wandb_name = "collab-pure"
+    elif model_name == "qm9_pure":
+        from configs.config_qm9_pure import MainConfig
+        from src.metrics.val import CollabSamplingMetrics as MetricsClass
+        from src.dataset.spectre import SpectreDatasetModule as DatasetClass
+        wandb_name = "qm9-pure"
+    elif model_name == "zinc_pure":
+        from configs.config_zinc_pure import MainConfig
+        from src.metrics.val import CollabSamplingMetrics as MetricsClass
+        from src.dataset.spectre import SpectreDatasetModule as DatasetClass
+        wandb_name = "zinc-pure"
+    elif model_name == "proteins_pure":
+        from configs.config_proteins_pure import MainConfig
+        from src.metrics.val import CollabSamplingMetrics as MetricsClass
+        from src.dataset.spectre import SpectreDatasetModule as DatasetClass
+        wandb_name = "proteins-pure"
     else:
         raise ValueError(f"Unknown model name: {model_name}")
     return MainConfig, MetricsClass, DatasetClass, wandb_name
@@ -335,6 +350,7 @@ def run_train(args, cfg, wandb_name, MetricsClass, DatasetClass):
     from src.dataset.utils import DistributionNodes, compute_reference_metrics
     from src.train.trainer_graph import DiffusionGraphModule, DiffusionWeightedGraphModule
     from src.train.trainer_score import DiffusionScoreModule
+    from src.train.timing_callback import TimingCallback
 
     train_mode = getattr(cfg.train, "training_mode", "graph")
     if train_mode == "direct_score":
@@ -367,7 +383,7 @@ def run_train(args, cfg, wandb_name, MetricsClass, DatasetClass):
     ckpt_dir = Path("checkpoints") / experiment_name(cfg)
     ckpt_path = ckpt_dir / "last.ckpt"
 
-    callbacks = []
+    callbacks = [TimingCallback(str(ckpt_dir / "timings.csv"))]
     checkpoint_callback = ModelCheckpoint(
         dirpath=str(ckpt_dir),
         filename="{epoch}",
