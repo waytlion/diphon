@@ -13,7 +13,7 @@ class GeneralConfig:
 @dataclass
 class SamplerConfig:
     noise_removal: bool = True
-    eps_time: float = 0.001
+    eps_time: float = 0.001 #! paper uses 1e-4
     time_schedule: str = "log"
     time_schedule_power: float = 2.0
     snr: float = 0.01
@@ -28,7 +28,7 @@ class SamplerConfig:
 class DataConfig:
     dir: str = "data"
     data: str = "sbm_2comms_graphon"
-    batch_size: int = 64
+    batch_size: int = 64 #! paper uses 32
     max_node_num: int = 80
     max_feat_num: int = 1
     test_split: float = 0.2
@@ -74,14 +74,14 @@ class ModelConfig:
 
 @dataclass
 class TrainConfig:
-    lr: float = 0.00002 # 0.00002
+    lr: float = 0.00002 # 0.00002 #! paper uses 0.0002
     amsgrad: bool = True
     weight_decay: float = 1e-12
     eps_time_train: float = 0.001
     eps_sde_train: float = 0.0001
     time_schedule_train: str = "cosine"
     time_schedule_power_train: float = 1.0
-    num_epochs: int = 10_000
+    num_epochs: int = 10_000 #! paper uses 40_000
     lambda_train: float = 5.0
     use_ema: bool = True
     ema_decay: float = 0.999
