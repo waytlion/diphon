@@ -12,8 +12,8 @@ class GeneralConfig:
     use_wandb: bool = True
     save_path: str = "results/"
     device: str = "cuda"
-    check_val_every_n_epochs: int = 50
-    save_checkpoint_every_n_epochs: int = 50
+    check_val_every_n_epochs: int = 100
+    save_checkpoint_every_n_epochs: int = 100
 
 @dataclass
 class SamplerConfig:
@@ -25,7 +25,8 @@ class SamplerConfig:
     scale_eps: float = 1.0
     n_steps: int = 1
     num_nodes: int = 100
-    test_graphs: int = 64
+    test_graphs: int = 128
+    batch_size: int = 128  # sampler batch (v2)
     use_corrector: bool = False
     predictor: str = "heun"
 
@@ -79,7 +80,7 @@ class ModelConfig:
 
 @dataclass
 class TrainConfig:
-    lr: float = 0.00002
+    lr: float = 0.0002
     amsgrad: bool = True
     weight_decay: float = 1e-12
     eps_time_train: float = 0.001

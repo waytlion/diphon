@@ -12,8 +12,8 @@ class GeneralConfig:
     use_wandb: bool = True
     save_path: str = "results/"
     device: str = "cuda"
-    check_val_every_n_epochs: int = 50
-    save_checkpoint_every_n_epochs: int = 50
+    check_val_every_n_epochs: int = 64
+    save_checkpoint_every_n_epochs: int = 64
 
 @dataclass
 class SamplerConfig:
@@ -25,14 +25,15 @@ class SamplerConfig:
     scale_eps: float = 1.0
     n_steps: int = 1
     num_nodes: int = 18
-    test_graphs: int = 64
+    test_graphs: int = 128
+    batch_size: int = 128  # sampler batch (v2)
     use_corrector: bool = False
     predictor: str = "heun"
 
 @dataclass
 class DataConfig:
     dir: str = str(Path(__file__).resolve().parents[3] / "data")
-    data: str = "cograph_dense"
+    data: str = "cograph_qm9_dense"
     batch_size: int = 64
     max_node_num: int = 18
     max_feat_num: int = 1
@@ -79,14 +80,14 @@ class ModelConfig:
 
 @dataclass
 class TrainConfig:
-    lr: float = 0.00002
+    lr: float = 0.0002
     amsgrad: bool = True
     weight_decay: float = 1e-12
     eps_time_train: float = 0.001
     eps_sde_train: float = 0.0001
     time_schedule_train: str = "cosine"
     time_schedule_power_train: float = 1.0
-    num_epochs: int = 500
+    num_epochs: int = 640
     lambda_train: float = 5.0
     use_ema: bool = True
     ema_decay: float = 0.999

@@ -148,13 +148,13 @@ def load_checkpoint_state_dict(path, *, use_ema=True):
             return model_state
     return state
 
-# Disjoint COLLAB node-count bins: name -> (max_node_num, batch_size)
+# Disjoint COLLAB node-count bins: name -> (max_node_num, batch_size, num_epochs) [v2: >=1e5 steps]
 COLLAB_BIN_SPECS = {
-    "collab_n32_38_pure": (38, 32),
-    "collab_n39_46_pure": (46, 32),
-    "collab_n47_57_pure": (57, 16),
-    "collab_n58_82_pure": (82, 16),
-    "collab_n83_197_pure": (197, 4),
+    "collab_n32_38_pure": (38, 32, 3710),
+    "collab_n39_46_pure": (46, 32, 4350),
+    "collab_n47_57_pure": (57, 16, 2330),
+    "collab_n58_82_pure": (82, 16, 2090),
+    "collab_n83_197_pure": (197, 4, 530),
 }
 
 
@@ -190,13 +190,13 @@ def load_model_components(model_name):
         from src.metrics.val import WirelessSamplingMetrics as MetricsClass
         from src.dataset.wireless import WirelessDatasetModule as DatasetClass
         wandb_name = "metrofi-uncond-pe-nosf"
-    elif model_name == "cograph_dense":
-        from configs.config_cograph_dense import MainConfig
+    elif model_name == "cograph_qm9_dense":
+        from configs.config_cograph_qm9_dense import MainConfig
         from src.metrics.val import CographDenseSamplingMetrics as MetricsClass
         from src.dataset.spectre import SpectreDatasetModule as DatasetClass
         wandb_name = "cograph-dense"
-    elif model_name == "cograph_sparse":
-        from configs.config_cograph_sparse import MainConfig
+    elif model_name == "cograph_qm9_sparse":
+        from configs.config_cograph_qm9_sparse import MainConfig
         from src.metrics.val import CographSparseSamplingMetrics as MetricsClass
         from src.dataset.spectre import SpectreDatasetModule as DatasetClass
         wandb_name = "cograph-sparse"
@@ -254,13 +254,15 @@ def load_model_components(model_name):
         from configs.config_collab_pure import MainConfig as BaseMainConfig
         from src.metrics.val import CollabSamplingMetrics as MetricsClass
         from src.dataset.spectre import SpectreDatasetModule as DatasetClass
-        max_n, bs = COLLAB_BIN_SPECS[model_name]
-        def MainConfig(_name=model_name, _max_n=max_n, _bs=bs):
+        max_n, bs, ep = COLLAB_BIN_SPECS[model_name]
+        def MainConfig(_name=model_name, _max_n=max_n, _bs=bs, _ep=ep):
             cfg = BaseMainConfig()
             cfg.data.data = _name
             cfg.data.max_node_num = _max_n
             cfg.data.batch_size = _bs
             cfg.sampler.num_nodes = _max_n
+            cfg.train.num_epochs = _ep
+            cfg.general.check_val_every_n_epochs = cfg.general.save_checkpoint_every_n_epochs = _ep // 5
             return cfg
         wandb_name = model_name.replace("_", "-")
     else:
@@ -1203,7 +1205,7 @@ def main():
         required=True,
         choices=[
             "pa", "sbm_2comms", "tree_graphon", "d_regular", "metrofi_cond", "metrofi_uncond",
-            "cograph_dense", "cograph_sparse",
+            "cograph_qm9_dense", "cograph_qm9_sparse",
             "cograph_zinc_dense", "cograph_zinc_sparse",
             "cograph_proteins_dense", "cograph_proteins_sparse",
             "cograph_collab_dense", "cograph_collab_sparse",
